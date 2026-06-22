@@ -1,0 +1,5 @@
+groq==0.15.0
+pandas==3.0.1
+praw==8.0.1
+python-dotenv==1.0.1
+requests==2.34.2
