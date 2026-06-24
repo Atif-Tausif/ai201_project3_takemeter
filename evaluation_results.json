@@ -1,0 +1,12 @@
+{
+  "baseline_accuracy": 0.9259,
+  "finetuned_accuracy": 0.8148,
+  "improvement": -0.1111,
+  "test_set_size": 27,
+  "label_map": {
+    "news_transactions": 0,
+    "game_discussion_analysis": 1,
+    "opinion_debate_community": 2
+  },
+  "model": "distilbert-base-uncased"
+}

@@ -71,23 +71,25 @@ Annotation guidelines and example edge cases will be documented to ensure consis
 
 ## Data Collection Plan
 
-Data will be collected from r/nba using a custom extraction pipeline built around Reddit's API. The pipeline will retrieve post titles, self-text content, post metadata, and URLs, then store the information in a structured dataset for manual annotation.
+Data will be collected from public NBA news and analysis RSS feeds using a custom extraction pipeline (`collect_and_label.py`). The original plan to scrape r/nba directly was abandoned after Reddit blocked all unauthenticated API and scraping access in 2023, and restricted app registration behind a policy review that is not available to academic projects.
+
+The pipeline reads article titles and summaries from the following public RSS feeds:
+
+| Source | Natural label type |
+|---|---|
+| ESPN NBA, CBS Sports, HoopsHype | News & Transactions |
+| Google News ("recap stats analysis") | Game Discussion & Analysis |
+| Google News ("ranking debate opinion"), Bleacher Report, The Ringer | Opinion, Debate & Community Content |
+
+The feeds were chosen so that all three label types are represented in the raw collection. Groq (LLaMA 3.3 70B) then classifies each article into one of the three labels using the same definitions written above, and the assigned label is stored in both the `label` and `llm_label` columns. All labels must be manually reviewed and corrected before uploading to the notebook.
 
 The initial target dataset size is 300 labeled examples:
 
-* 100 News & Transactions posts
-* 100 Game Discussion & Analysis posts
-* 100 Opinion, Debate & Community Content posts
+* 100 News & Transactions articles
+* 100 Game Discussion & Analysis articles
+* 100 Opinion, Debate & Community Content articles
 
-Collection will begin with a broad scrape of recent and popular posts. Posts will then be manually reviewed and assigned labels according to the annotation guidelines.
-
-If a category becomes underrepresented after collecting approximately 200 examples, targeted retrieval methods will be used. For example:
-
-* News & Transactions: search for terms such as "trade," "signed," "injury," "waived," or "extension."
-* Game Discussion & Analysis: search for terms such as "analysis," "stats," "playoffs," "efficiency," or "performance."
-* Opinion, Debate & Community Content: search for terms such as "rank," "who would win," "greatest," "legacy," or "hot take."
-
-This approach ensures balanced representation across all labels and reduces the likelihood of class imbalance during model training.
+The pipeline stops filling a label bucket once it reaches 100 and continues pulling from remaining feeds to fill the others, ensuring a balanced dataset without manual rebalancing in most cases. If a category is still underrepresented after all feeds are exhausted, the Google News search query for that category can be broadened (e.g., adding synonyms) and the script re-run to top off the deficit.
 
 ---
 
